@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OTT Player Lite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8"></script>
+</head>
+
+<body>
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <div>
+                <h1>OTT Player Lite</h1>
+                <p>Putar playlist dari link OTT Anda</p>
+            </div>
+        </div>
+        <div class="actions">
+            <button id="clearStorage" class="ghost">Hapus Link</button>
+            <button id="loadSample" class="ghost">Contoh Format</button>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="panel input-panel">
+            <h2>Masukkan Link Playlist</h2>
+            <p class="muted">
+                Simpan link di browser Anda. Playlist akan dimuat setiap kali Anda membuka halaman ini.
+            </p>
+            <form id="playlistForm" class="playlist-form">
+                <label for="playlistUrl">Link Playlist OTT (M3U/M3U8)</label>
+                <div class="input-row">
+                    <input id="playlistUrl" name="playlistUrl" type="url" placeholder="https://example.com/playlist.m3u"
+                        required />
+                    <button type="submit" class="primary">Muat</button>
+                </div>
+                <div class="helper-row">
+                    <span id="status" class="status">Belum ada playlist.</span>
+                    <span id="count" class="count">0 channel</span>
+                </div>
+            </form>
+            <form id="epgForm" class="playlist-form">
+                <label for="epgUrl">Link EPG (XMLTV)</label>
+                <div class="input-row">
+                    <input id="epgUrl" name="epgUrl" type="url" placeholder="https://example.com/epg.xml" />
+                    <button type="submit" class="primary">Muat EPG</button>
+                    <button id="clearEpg" type="button" class="ghost">Hapus EPG</button>
+                </div>
+                <div class="helper-row">
+                    <span id="epgStatus" class="status">Belum ada EPG.</span>
+                    <span id="epgCount" class="count">0 program</span>
+                </div>
+            </form>
+            <div class="search-row">
+                <input id="search" type="search" placeholder="Cari channel..." />
+                <select id="groupFilter">
+                    <option value="all">Semua folder</option>
+                </select>
+            </div>
+            <div id="groupList" class="group-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel player-panel">
+            <div class="player-header">
+                <h2>Player</h2>
+                <div class="now-playing">
+                    <span id="nowName">Belum dipilih</span>
+                    <span id="nowGroup" class="badge">-</span>
+                </div>
+            </div>
+            <div class="video-shell">
+                <video id="video" controls playsinline></video>
+                <div id="videoOverlay" class="video-overlay">
+                    <p>Pilih channel untuk mulai menonton.</p>
+                </div>
+            </div>
+            <div class="player-meta">
+                <p id="nowUrl" class="muted">-</p>
+                <div class="tips">
+                    <span>Gunakan koneksi stabil untuk stream HLS.</span>
+                </div>
+            </div>
+            <div class="epg-panel">
+                <div class="epg-header">
+                    <h3>EPG</h3>
+                    <span id="epgChannel" class="badge">-</span>
+                </div>
+                <div id="epgList" class="epg-list">
+                    <p class="muted">Belum ada data EPG.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <template id="groupTemplate">
+        <div class="group">
+            <button class="group-title" type="button"></button>
+            <div class="channels"></div>
+        </div>
+    </template>
+
+    <template id="channelTemplate">
+        <button class="channel" type="button">
+            <span class="logo"></span>
+            <span class="channel-info">
+                <span class="channel-name"></span>
+                <span class="channel-url"></span>
+            </span>
+        </button>
+    </template>
+
+    <dialog id="sampleDialog" class="sample-dialog">
+        <div class="dialog-content">
+            <h3>Contoh Format M3U</h3>
+            <pre>
+#EXTM3U
+#EXTINF:-1 tvg-id="" tvg-name="News Channel" group-title="News",News Channel
+https://example.com/stream.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Sports Live" group-title="Sports",Sports Live
+https://example.com/sports.m3u8
+        </pre>
+            <button id="closeSample" class="primary">Tutup</button>
+        </div>
+    </dialog>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
